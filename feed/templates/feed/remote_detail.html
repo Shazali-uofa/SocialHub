@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ post.title }} | SocialHub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/feed.css' %}">
+
+<style>
+    /* Remote interactions match the existing SocialHub theme */
+
+    .remote-section {
+        margin-top: 26px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .remote-section-title {
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 16px;
+    }
+
+    .remote-like-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .remote-like-row form {
+        margin: 0;
+    }
+
+    .remote-action-btn {
+        background: #735cf0;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .remote-action-btn:hover:not(:disabled) {
+        background: #6250dd;
+    }
+
+    .remote-action-btn:disabled {
+        opacity: 0.8;
+        cursor: default;
+    }
+
+    .remote-like-status {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .remote-comment-input {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 105px;
+        margin-bottom: 12px;
+        padding: 14px;
+        background: var(--sidebar);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font: inherit;
+        resize: vertical;
+    }
+
+    .remote-comment-input:focus {
+        outline: 2px solid var(--purple-light);
+        outline-offset: 1px;
+    }
+
+    .remote-comments-list {
+        margin-top: 22px;
+    }
+
+    .remote-comment-card {
+        padding: 16px;
+        margin-bottom: 12px;
+        background: rgba(130, 130, 150, 0.08);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        text-align: left;
+    }
+
+    .remote-comment-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 12px;
+    }
+
+    .remote-comment-author {
+        color: var(--purple-light);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .remote-comment-date {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .remote-comment-text {
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 0 0 12px;
+    }
+
+    .remote-comment-status {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .remote-empty-comments {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 16px;
+    }
+
+    .remote-share-btn {
+        background: transparent;
+        color: var(--purple-light);
+        border: 1px solid var(--purple-light);
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .remote-share-btn:hover {
+        background: rgba(115, 92, 240, 0.1);
+    }
+
+    /* CommonMark content styling */
+
+    .markdown-content {
+        color: var(--text);
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .markdown-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+    }
+
+    .markdown-content a {
+        color: var(--purple-light);
+        text-decoration: underline;
+    }
+
+    .markdown-content pre {
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 14px;
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+    }
+
+    .markdown-content blockquote {
+        border-left: 3px solid var(--purple-light);
+        padding-left: 14px;
+        margin-left: 0;
+        color: var(--muted);
+    }
+
+    .markdown-content ul,
+    .markdown-content ol {
+        padding-left: 24px;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'stream' %}" class="post-title-link">
+            ← Back to Feed
+        </a>
+    </div>
+
+    <article class="post-card">
+
+        <!-- Remote author -->
+        <div class="post-header">
+            <div class="author-meta">
+
+                <div class="avatar-circle">
+                    {{ post.author_name|first|upper }}
+                </div>
+
+                <div>
+                    <div class="author-name">
+                        {{ post.author_name }}
+                    </div>
+
+                    <div class="post-timestamp">
+                        {{ post.published|timesince }} ago
+                        · 🌐 Remote author
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="visibility-badge">
+                {{ post.visibility|title }}
+            </div>
+        </div>
+
+        <!-- Post title -->
+        <h2 class="post-title">
+            {{ post.title }}
+        </h2>
+
+        <!-- Post description -->
+        {% if post.description %}
+
+            <p class="post-description">
+                {{ post.description }}
+            </p>
+
+        {% endif %}
+
+        <!-- Post content -->
+        <div class="post-content">
+
+            {% if post.content_type == "text/plain" %}
+
+                {{ post.content|linebreaksbr }}
+
+            {% elif post.content_type == "text/markdown" %}
+
+                <!-- Render sanitized remote CommonMark -->
+                <div class="markdown-content">
+                    {{ post.rendered_content }}
+                </div>
+
+            {% elif post.image_url %}
+
+                <img
+                    src="{{ post.image_url }}"
+                    alt="{{ post.title }}"
+                    style="max-width: 100%; height: auto; border-radius: 12px;"
+                >
+
+            {% else %}
+
+                <p>Unsupported remote content type.</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Likes -->
+        <section class="remote-section">
+
+            <h3 class="remote-section-title">
+                ❤️ Likes{% if like_count is not None %} ({{ like_count }}){% endif %}
+            </h3>
+
+            <div class="remote-like-row">
+
+                <form method="post"
+                      action="{% url 'remote_like' item_id=post.remote_item_id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="remote-action-btn"
+                            {% if liked %}disabled{% endif %}>
+
+                        {% if liked %}
+
+                            ❤️ Liked
+
+                        {% else %}
+
+                            ♡ Like
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+                <!-- Share the original remote post -->
+                {% if post.share_url %}
+
+                    <button
+                        type="button"
+                        class="remote-share-btn"
+                        data-share-url="{{ post.share_url }}"
+                        onclick="copyRemotePostLink(this)"
+                    >
+                        🔗 Share
+                    </button>
+
+                {% endif %}
+
+                <span class="remote-like-status">
+
+                    {% if liked %}
+
+                        You liked this post
+
+                    {% else %}
+
+                        Be the first to interact
+
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- Comments -->
+        <section class="remote-section">
+
+            <h3 class="remote-section-title">
+                💬 Comments
+            </h3>
+
+            <form method="post"
+                  action="{% url 'remote_comment' item_id=post.remote_item_id %}">
+
+                {% csrf_token %}
+
+                <textarea
+                    name="comment"
+                    class="remote-comment-input"
+                    maxlength="5000"
+                    placeholder="Write a comment..."
+                    required
+                ></textarea>
+
+                <button type="submit"
+                        class="remote-action-btn">
+                    Post Comment
+                </button>
+
+            </form>
+
+            <div class="remote-comments-list">
+            {% for comment in remote_comments %}
+
+            <div class="remote-comment-card">
+
+                <div class="remote-comment-meta">
+
+                    <span class="remote-comment-author">
+                        {{ comment.author_name }}
+                    </span>
+
+                    <span class="remote-comment-date">
+                        {{ comment.published }}
+                    </span>
+
+                </div>
+
+                <p class="remote-comment-text">
+                    {{ comment.comment }}
+                </p>
+
+                {% if comment.can_like %}
+
+                    <form method="post"
+                        action="{% url 'remote_comment_like' item_id=post.remote_item_id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                            name="comment_id"
+                            value="{{ comment.id }}">
+
+                        <button type="submit"
+                                class="remote-action-btn"
+                                {% if comment.liked %}disabled{% endif %}>
+
+                            {% if comment.liked %}
+                                ❤️ Liked
+                            {% else %}
+                                ♡ Like Comment
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+                {% for comment in comments %}
+
+                    <div class="remote-comment-card">
+
+                        <div class="remote-comment-meta">
+
+                            <span class="remote-comment-author">
+                                {{ comment.author.username }}
+                            </span>
+
+                            <span class="remote-comment-date">
+                                {{ comment.published|date:"M d, Y H:i" }}
+                            </span>
+
+                        </div>
+
+                        <p class="remote-comment-text">
+                            {{ comment.content }}
+                        </p>
+
+                        <span class="remote-comment-status">
+
+                            {% if comment.delivered %}
+
+                                ✓ Sent to remote node
+
+                            {% else %}
+
+                                Delivery pending or failed
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="remote-empty-comments">
+                        You haven't commented on this post yet.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </article>
+
+</div>
+
+<script>
+
+async function copyRemotePostLink(button) {
+
+    const url = button.dataset.shareUrl;
+    const originalText = button.textContent;
+
+    if (!url) {
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(url);
+
+        button.textContent = "✅ Copied!";
+
+    } catch (error) {
+
+        window.prompt("Copy this post link:", url);
+
+    }
+
+    setTimeout(() => {
+
+        button.textContent = originalText;
+
+    }, 2000);
+}
+
+</script>
+
+{% endblock %}

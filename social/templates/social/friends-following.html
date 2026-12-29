@@ -1,0 +1,894 @@
+
+{% extends "base.html" %}
+
+{% block title %}Friends & Following | SocialHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .friends-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 24px 12px 60px;
+    }
+
+    .friends-heading {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .friends-heading-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #8465ff, #5940d4);
+        font-size: 25px;
+    }
+
+    .friends-heading h1 {
+        color: var(--text);
+        font-size: 27px;
+        margin: 0 0 6px;
+    }
+
+    .friends-heading p {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Summary cards */
+    .friends-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+    }
+
+    .stat-icon {
+        font-size: 21px;
+        margin-bottom: 12px;
+    }
+
+    .stat-number {
+        color: var(--text);
+        font-size: 29px;
+        font-weight: 700;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    /* Tabs */
+    .friends-tabs {
+        display: flex;
+        gap: 6px;
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 13px;
+        margin-bottom: 24px;
+    }
+
+    .friends-tab {
+        flex: 1;
+        padding: 12px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .friends-tab:hover {
+        color: var(--text);
+    }
+
+    .friends-tab.active {
+        background: var(--purple);
+        color: white;
+    }
+
+    .tab-panel {
+        display: none;
+    }
+
+    .tab-panel.active {
+        display: block;
+    }
+
+    .panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .panel-heading h2 {
+        color: var(--text);
+        font-size: 19px;
+        margin: 0;
+    }
+
+    .panel-count {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    /* User cards */
+    .people-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .person-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+    .person-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #9278ff, #5c43e5);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .person-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .person-name {
+        color: var(--text);
+        font-weight: 700;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .person-subtitle {
+        margin-top: 5px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .person-badge {
+        display: inline-block;
+        margin-top: 5px;
+        font-size: 11px;
+        color: #c6b9ff;
+    }
+
+    /* Action buttons */
+    .person-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .person-actions form {
+        margin: 0;
+    }
+
+    .person-btn {
+        display: inline-block;
+        padding: 9px 14px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .person-btn.primary {
+        background: var(--purple);
+        border-color: var(--purple);
+        color: white;
+    }
+
+    .person-btn:hover {
+        border-color: var(--purple-light);
+        color: var(--purple-light);
+    }
+
+    .person-btn.primary:hover {
+        background: var(--purple-light);
+        color: white;
+    }
+
+    /* Empty states */
+    .empty-state {
+        padding: 48px 20px;
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .empty-state-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state p {
+        margin: 6px 0;
+        font-size: 14px;
+    }
+
+    /* Follow requests */
+    .request-section {
+        margin-bottom: 28px;
+    }
+
+    .request-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        margin-bottom: 14px;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .request-count {
+        padding: 3px 9px;
+        border-radius: 100px;
+        background: var(--purple);
+        color: white;
+        font-size: 12px;
+    }
+    /* Remote following */
+    .remote-follow-card {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .remote-follow-heading h3 {
+        color: var(--text);
+        font-size: 17px;
+        margin: 0 0 5px;
+    }
+
+    .remote-follow-heading p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 16px;
+    }
+
+    .remote-follow-form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .remote-follow-form input {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 14px;
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+    }
+
+    .remote-follow-form input:focus {
+        outline: none;
+        border-color: var(--purple);
+    }
+
+    .remote-follow-form input::placeholder {
+        color: var(--muted);
+    }
+
+    .remote-follow-form button {
+        white-space: nowrap;
+        padding: 11px 20px;
+    }
+
+    @media (max-width: 650px) {
+        .remote-follow-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+    @media (max-width: 650px) {
+        .friends-page {
+            padding: 12px 0 35px;
+        }
+
+        .friends-stats {
+            gap: 8px;
+        }
+
+        .stat-card {
+            padding: 14px 10px;
+        }
+
+        .stat-number {
+            font-size: 23px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+        }
+
+        .friends-tab {
+            font-size: 12px;
+            padding: 10px 4px;
+        }
+
+        .person-card {
+            flex-wrap: wrap;
+        }
+
+        .person-actions {
+            width: 100%;
+            padding-left: 60px;
+        }
+    }
+    .person-name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+    .person-name a:hover {
+        color: var(--purple-light);
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="friends-page">
+
+    <!-- Page heading -->
+    <div class="friends-heading">
+        <div class="friends-heading-icon">👥</div>
+        <div>
+            <h1>Friends & Following</h1>
+            <p>Manage your SocialHub connections</p>
+        </div>
+    </div>
+
+    <!-- Summary statistics -->
+    <!-- Follow a remote author -->
+    <div class="remote-follow-card">
+        <div class="remote-follow-heading">
+            <h3>🌐 Follow a Remote Author</h3>
+            <p>Connect with authors from other SocialHub servers</p>
+        </div>
+
+        <form method="post"
+            action="{% url 'friends:follow_remote' %}"
+            class="remote-follow-form">
+            {% csrf_token %}
+
+            <input
+                type="url"
+                name="remote_url"
+                placeholder="Remote author's profile or API URL"
+                required
+            >
+
+            <button type="submit" class="person-btn primary">
+                Follow
+            </button>
+        </form>
+    </div>
+    <div class="friends-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">💜</div>
+            <div class="stat-number">{{ friend_count }}</div>
+            <div class="stat-label">Friends</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👤</div>
+            <div class="stat-number">{{ following|length }}</div>
+            <div class="stat-label">Following</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-number">{{ followers|length }}</div>
+            <div class="stat-label">Followers</div>
+        </div>
+
+    </div>
+
+
+    <!-- Incoming follow requests -->
+    {% if requests %}
+    <section class="request-section">
+
+        <div class="request-heading">
+            Follow Requests
+            <span class="request-count">{{ requests|length }}</span>
+        </div>
+
+        <ul class="people-list">
+            {% for p in requests %}
+            <li class="person-card">
+
+                <div class="person-avatar">
+                    {{ p.name|first|upper }}
+                </div>
+
+                <div class="person-info">
+                    <div class="person-name">{{ p.name }}</div>
+                    <div class="person-subtitle">
+                        Wants to follow you
+                    </div>
+                </div>
+
+                {% if p.pk is not None %}
+
+                <!-- Local follow request -->
+                <div class="person-actions">
+
+                    <a href="{% url 'social:author_profile' author_serial=p.pk %}"
+                    class="person-btn">
+                        View Profile
+                    </a>
+
+                    <form method="post"
+                        action="{% url 'friends:approve' p.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="person-btn primary">
+                            Approve
+                        </button>
+                    </form>
+
+                    <form method="post"
+                        action="{% url 'friends:deny' p.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="person-btn">
+                            Deny
+                        </button>
+                    </form>
+
+                </div>
+
+                {% else %}
+
+                <!-- Remote follow request -->
+                <div class="person-actions">
+
+                    <form method="post"
+                        action="{% url 'friends:respond_remote' %}">
+                        {% csrf_token %}
+                        <input type="hidden"
+                            name="actor_fqid"
+                            value="{{ p.fqid }}">
+                        <input type="hidden"
+                            name="action"
+                            value="approve">
+
+                        <button type="submit" class="person-btn primary">
+                            Approve
+                        </button>
+                    </form>
+
+                    <form method="post"
+                        action="{% url 'friends:respond_remote' %}">
+                        {% csrf_token %}
+                        <input type="hidden"
+                            name="actor_fqid"
+                            value="{{ p.fqid }}">
+                        <input type="hidden"
+                            name="action"
+                            value="deny">
+
+                        <button type="submit" class="person-btn">
+                            Deny
+                        </button>
+                    </form>
+
+                </div>
+
+                {% endif %}
+
+            </li>
+            {% endfor %}
+        </ul>
+
+    </section>
+    {% endif %}
+
+
+
+    <!-- Navigation tabs -->
+    <div class="friends-tabs" role="tablist" aria-label="Connections">
+
+        <button type="button"
+                class="friends-tab active"
+                data-tab="friends"
+                role="tab"
+                aria-selected="true">
+            Friends
+        </button>
+
+        <button type="button"
+                class="friends-tab"
+                data-tab="following"
+                role="tab"
+                aria-selected="false">
+            Following
+        </button>
+
+        <button type="button"
+                class="friends-tab"
+                data-tab="followers"
+                role="tab"
+                aria-selected="false">
+            Followers
+        </button>
+
+    </div>
+
+
+    <!-- FRIENDS TAB -->
+    <section class="tab-panel active" id="friends-panel" role="tabpanel">
+
+        <div class="panel-heading">
+            <h2>Your Friends</h2>
+            <span class="panel-count">{{ friend_count }} people</span>
+        </div>
+
+        <ul class="people-list">
+            {% for p in following %}
+                {% if p.is_friend %}
+                <li class="person-card">
+
+                    <div class="person-avatar">
+                        {{ p.name|first|upper }}
+                    </div>
+
+                    <div class="person-info">
+                        <div class="person-name">
+                            {% if p.pk is not None %}
+                                <a href="{% url 'social:author_profile' author_serial=p.pk %}">
+                                    {{ p.name }}
+                                </a>
+                            {% else %}
+                                <a href="{{ p.profile_url|default:p.fqid }}" target="_blank" rel="noopener noreferrer">
+                                    {{ p.name }}
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="person-subtitle">Mutual friend</div>
+                        <div class="person-badge">💜 Friends</div>
+                    </div>
+
+                    {% if p.pk is not None %}
+                    <div class="person-actions">
+
+                        <a href="{% url 'social:author_profile' author_serial=p.pk %}"
+                           class="person-btn">
+                            View Profile
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'friends:unfollow' p.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="person-btn">
+                                Unfriend
+                            </button>
+                        </form>
+
+                    </div>
+                    {% endif %}
+
+                </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+        {% if not friend_count %}
+        <div class="empty-state">
+            <div class="empty-state-icon">💜</div>
+            <p>No friends yet.</p>
+            <p>Follow each other to become friends.</p>
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- FOLLOWING TAB -->
+    <section class="tab-panel" id="following-panel" role="tabpanel">
+
+        <div class="panel-heading">
+            <h2>People You Follow</h2>
+            <span class="panel-count">
+                {{ following|length }} people
+            </span>
+        </div>
+
+        <ul class="people-list">
+            {% for p in following %}
+            <li class="person-card">
+
+                <div class="person-avatar">
+                    {{ p.name|first|upper }}
+                </div>
+
+                <div class="person-info">
+                    <div class="person-name">
+                        {% if p.pk is not None %}
+                            <a href="{% url 'social:author_profile' author_serial=p.pk %}">
+                                {{ p.name }}
+                            </a>
+                        {% else %}
+                            <a href="{{ p.profile_url|default:p.fqid }}" target="_blank" rel="noopener noreferrer">
+                                {{ p.name }}
+                            </a>
+                        {% endif %}
+                    </div>
+                                        <div class="person-subtitle">Following</div>
+
+                    {% if p.is_friend %}
+                    <div class="person-badge">💜 Mutual Friend</div>
+                    {% endif %}
+                </div>
+
+                {% if p.pk is not None %}
+                <div class="person-actions">
+
+                    <a href="{% url 'social:author_profile' author_serial=p.pk %}"
+                       class="person-btn">
+                        View Profile
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'friends:unfollow' p.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="person-btn">
+                            Unfollow
+                        </button>
+                    </form>
+
+                </div>
+                {% endif %}
+                {% if p.pk is None %}
+                    <div class="person-actions">
+                        <form method="post" action="{% url 'friends:unfollow_remote' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="remote_fqid" value="{{ p.fqid }}">
+                            <button type="submit" class="person-btn">
+                                Unfollow
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+
+            </li>
+            {% empty %}
+            <li class="empty-state">
+                <div class="empty-state-icon">👤</div>
+                <p>You aren't following anyone yet.</p>
+            </li>
+            {% endfor %}
+        </ul>
+
+    </section>
+
+
+
+
+    <!-- FOLLOWERS TAB -->
+    <section class="tab-panel" id="followers-panel" role="tabpanel">
+
+        <div class="panel-heading">
+            <h2>Your Followers</h2>
+            <span class="panel-count">
+                {{ followers|length }} people
+            </span>
+        </div>
+
+        <ul class="people-list">
+            {% for p in followers %}
+            <li class="person-card">
+
+                <div class="person-avatar">
+                    {{ p.name|first|upper }}
+                </div>
+
+                <div class="person-info">
+
+                    <!-- Clickable username -->
+                    <div class="person-name">
+                        {% if p.pk is not None %}
+                            <a href="{% url 'social:author_profile' author_serial=p.pk %}">
+                                {{ p.name }}
+                            </a>
+                        {% else %}
+                            <a href="{{ p.profile_url|default:p.fqid }}"
+                            target="_blank"
+                            rel="noopener noreferrer">
+                                {{ p.name }}
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="person-subtitle">
+                        Follows you
+                    </div>
+
+                    {% if p.is_friend %}
+                    <div class="person-badge">
+                        💜 Mutual Friend
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="person-actions">
+
+                    <!-- View Profile -->
+                    {% if p.pk is not None %}
+                        <a href="{% url 'social:author_profile' author_serial=p.pk %}"
+                        class="person-btn">
+                            View Profile
+                        </a>
+                    {% else %}
+                        <a href="{{ p.profile_url|default:p.fqid }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="person-btn">
+                            View Profile
+                        </a>
+                    {% endif %}
+
+                    <!-- Already following: Unfollow -->
+                    {% if p.is_following %}
+
+                        {% if p.pk is not None %}
+                        <form method="post"
+                            action="{% url 'friends:unfollow' p.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="person-btn">
+                                Unfollow
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="post"
+                            action="{% url 'friends:unfollow_remote' %}">
+                            {% csrf_token %}
+                            <input type="hidden"
+                                name="remote_fqid"
+                                value="{{ p.fqid }}">
+                            <button type="submit" class="person-btn">
+                                Unfollow
+                            </button>
+                        </form>
+                        {% endif %}
+
+                    <!-- Follow request waiting for approval -->
+                    {% elif p.is_requested %}
+
+                        <button type="button"
+                                class="person-btn"
+                                disabled>
+                            Requested
+                        </button>
+
+                    <!-- Not following: Follow Back -->
+                    {% else %}
+
+                        {% if p.pk is not None %}
+                        <form method="post"
+                            action="{% url 'friends:follow' p.pk %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="person-btn primary">
+                                Follow Back
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="post"
+                            action="{% url 'friends:follow_remote' %}">
+                            {% csrf_token %}
+                            <input type="hidden"
+                                name="remote_url"
+                                value="{{ p.fqid }}">
+                            <button type="submit"
+                                    class="person-btn primary">
+                                Follow Back
+                            </button>
+                        </form>
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            </li>
+
+            {% empty %}
+            <li class="empty-state">
+                <div class="empty-state-icon">👥</div>
+                <p>Nobody follows you yet.</p>
+            </li>
+            {% endfor %}
+        </ul>
+
+    </section>
+
+
+</div>
+
+
+<!-- Switch between tabs without reloading -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = document.querySelectorAll(".friends-tab");
+    const panels = document.querySelectorAll(".tab-panel");
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            const selected = tab.dataset.tab;
+
+            tabs.forEach(function (item) {
+                const active = item === tab;
+
+                item.classList.toggle("active", active);
+                item.setAttribute("aria-selected", String(active));
+            });
+
+            panels.forEach(function (panel) {
+                panel.classList.toggle(
+                    "active",
+                    panel.id === selected + "-panel"
+                );
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

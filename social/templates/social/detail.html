@@ -1,0 +1,674 @@
+
+{% extends "base.html" %}
+{% load entry_extras %}
+
+{% block title %}{{ entry.title }} - SocialHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .entry-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .entry-card {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px;
+    }
+
+    .entry-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .entry-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8b75ff, #6250ee);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 22px;
+        font-weight: 700;
+        flex-shrink: 0;
+	overflow: hidden;
+    }
+
+    .entry-avatar img {
+	    width: 100%;
+	    height: 100%;
+	    object-fit: cover;
+    }
+
+    .entry-author {
+        flex: 1;
+    }
+
+    .entry-author a {
+        color: var(--text);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .entry-author a:hover {
+        color: var(--purple-light);
+    }
+
+    .entry-date {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .entry-visibility {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 6px 12px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .entry-title {
+        font-size: 26px;
+        color: var(--text);
+        margin: 0 0 18px;
+    }
+
+    .entry-body {
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+
+    .entry-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+    }
+
+    .entry-body a {
+        color: var(--purple-light);
+    }
+
+    .entry-footer {
+        border-top: 1px solid var(--border);
+        margin-top: 28px;
+        padding-top: 18px;
+    }
+
+    .back-link {
+        color: var(--purple-light);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Likes and Comments */
+    .interaction-section {
+        border-top: 1px solid var(--border);
+        margin-top: 28px;
+        padding-top: 24px;
+    }
+
+    .interaction-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 18px;
+    }
+
+    .like-button,
+    .comment-button {
+        background: #735cf0;
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+	.share-button {
+        background: transparent;
+        color: var(--purple-light);
+        border: 1px solid var(--purple-light);
+        padding: 10px 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .share-button:hover {
+        background: rgba(115, 92, 240, 0.1);
+    }
+
+    .like-button:hover,
+    .comment-button:hover {
+        background: #6250dd;
+    }
+
+    .like-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .like-count {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .comment-item {
+        padding: 16px;
+        background: rgba(130, 130, 150, 0.08);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+
+    .comment-author {
+        color: var(--purple-light);
+        font-weight: 700;
+    }
+
+    .comment-date {
+        color: var(--muted);
+        font-size: 12px;
+        margin-left: 8px;
+    }
+
+    .comment-text {
+        color: var(--text);
+        margin: 10px 0 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .comment-input {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 100px;
+        padding: 14px;
+        margin-bottom: 12px;
+        background: var(--sidebar);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font: inherit;
+        resize: vertical;
+    }
+
+    .comment-input:focus {
+        outline: 2px solid var(--purple-light);
+    }
+
+    .interaction-note {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+        .entry-card {
+            padding: 18px;
+        }
+
+        .entry-title {
+            font-size: 22px;
+        }
+    }
+
+
+    /* Improved Like section */
+    .like-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .like-row form {
+        margin: 0;
+    }
+
+    .like-button,
+    .comment-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #735cf0;
+        color: white;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .like-button:hover,
+    .comment-button:hover {
+        background: #6250dd;
+    }
+
+    .like-count {
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    .share-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--purple-light);
+        border: 1px solid var(--purple-light);
+        cursor: pointer;
+    }
+
+    /* Improved Comments */
+    .comment-item {
+        display: block;
+        text-align: left;
+        background: rgba(130, 130, 150, 0.08);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 14px;
+    }
+
+    .comment-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .comment-author {
+        color: var(--purple-light);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .comment-date {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .comment-item .comment-text {
+        display: block;
+        width: 100%;
+        text-align: left;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.65;
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .comment-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .comment-actions form {
+        margin: 0;
+    }
+
+    .comment-actions .like-button {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .remote-comment-label {
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 4px 9px;
+    }
+
+    .comment-input {
+        display: block;
+        width: 100%;
+        min-height: 100px;
+        box-sizing: border-box;
+        padding: 14px;
+        background: var(--sidebar);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font: inherit;
+        resize: vertical;
+        text-align: left;
+    }
+
+    .comment-input:focus {
+        outline: 2px solid var(--purple-light);
+        outline-offset: 1px;
+    }
+
+    @media (max-width: 600px) {
+        .comment-item {
+            padding: 14px;
+        }
+
+        .like-row {
+            gap: 10px;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="entry-container">
+
+    <article class="entry-card">
+
+        <!-- Author information -->
+        <div class="entry-header">
+		<!-- AI Assistance, Gemini debugging 2026-11-09
+		Link to chat: https://gemini.google.com/share/d/1PMPjBxyY98NQeDD2a93rINSBsJ_rlAeH?usp=sharing
+		-->
+		<div class="entry-avatar">
+		    {% if entry.author.authorprofile.profile_image %}
+			{% if entry.author.authorprofile.profile_image.url %}
+			    <img src="{{ entry.author.authorprofile.profile_image.url }}"
+				 alt="{{ entry.author.username }}'s profile picture">
+			{% else %}
+			    <img src="{{ entry.author.authorprofile.profile_image }}"
+				 alt="{{ entry.author.username }}'s profile picture">
+			{% endif %}
+		    {% elif entry.author.profile.profile_image %}
+			{% if entry.author.profile.profile_image.url %}
+			    <img src="{{ entry.author.profile.profile_image.url }}"
+				 alt="{{ entry.author.username }}'s profile picture">
+			{% else %}
+			    <img src="{{ entry.author.profile.profile_image }}"
+				 alt="{{ entry.author.username }}'s profile picture">
+			{% endif %}
+		    {% else %}
+			{{ entry.author.username|first|upper }}
+		    {% endif %}
+		</div>
+            <div class="entry-author">
+                <a href="{% url 'social:author_profile' author_serial=entry.author.pk %}">
+                    {{ entry.author.username }}
+                </a>
+
+                <div class="entry-date">
+                    <time datetime="{{ entry.published|date:'c' }}">
+                        {{ entry.published|date:"M d, Y H:i" }}
+                    </time>
+                </div>
+            </div>
+
+            <span class="entry-visibility">
+                {{ entry.get_visibility_display }}
+            </span>
+
+        </div>
+
+        <!-- Post title -->
+        <h1 class="entry-title">{{ entry.title }}</h1>
+
+        <!-- Post content -->
+        <div class="entry-body">
+
+            {% if entry.content_type == "text/markdown" %}
+
+                <div class="markdown-content">
+                    {{ entry|render_entry_content }}
+                </div>
+
+            {% elif entry.is_image %}
+
+                <img
+                    src="{% url 'social:api_entry_image' author_serial_id=entry.author.pk entry_id=entry.id %}"
+                    alt="{{ entry.title }}"
+                >
+
+            {% else %}
+
+                <p>{{ entry.content|linebreaksbr }}</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Likes -->
+        <section class="interaction-section">
+
+            <h3 class="interaction-title">❤️ Likes</h3>
+
+            <div class="like-row">
+                {% if user.is_authenticated %}
+
+                    <form
+                        method="post"
+                        action="{% url 'social:entry_like' author_serial=author_serial entry_id=entry.id %}"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="like-button">
+                            ❤️ Like
+                        </button>
+                    </form>
+
+                {% endif %}
+
+                <span class="like-count">
+                    {{ total_likes }} like{{ total_likes|pluralize }}
+                </span>
+
+		<!-- Share / Copy Link Button -->
+                {# only public and unlisted entries have a link worth sharing #}
+                {% if entry.visibility != "FRIENDS" %}
+                <button type="button" class="share-button" onclick="copyPostLink(this)">
+                    🔗 Share
+                </button>
+                {% endif %}
+            </div>
+
+            {% if not user.is_authenticated %}
+                <p class="interaction-note">
+                    <a href="{% url 'login' %}">Log in</a> to like this post.
+                </p>
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- Comments -->
+        <section class="interaction-section">
+
+            <h3 class="interaction-title">
+                💬 Comments ({{ total_comments }})
+            </h3>
+
+            <!-- Local Comments -->
+            {% for comment in entry.comments.all %}
+
+                <div class="comment-item">
+
+                    <div class="comment-meta">
+                        <span class="comment-author">
+                            {{ comment.author.username }}
+                        </span>
+
+                        <span class="comment-date">
+                            {{ comment.published|date:"M d, Y H:i" }}
+                        </span>
+                    </div>
+
+                    <div class="comment-text">{{ comment.content }}</div>
+
+                    <div class="comment-actions">
+
+                        <span class="like-count">
+                            ❤️ {{ comment.likes.count }}
+                            like{{ comment.likes.count|pluralize }}
+                        </span>
+
+                        {% if user.is_authenticated %}
+                            <form method="post"
+                                action="{% url 'social:comment_like' author_serial=author_serial entry_id=entry.id comment_id=comment.id %}">
+                                {% csrf_token %}
+
+                                <button type="submit" class="like-button">
+                                    ♡ Like Comment
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- Remote Comments -->
+            {% for item in remote_comments %}
+
+                <div class="comment-item">
+
+                    <div class="comment-meta">
+                        <span class="comment-author">
+                            {{ item.payload.author.displayName|default:item.author_fqid }}
+                        </span>
+
+                        <span class="comment-date">
+                            {{ item.received_at|date:"M d, Y H:i" }}
+                        </span>
+                    </div>
+
+                    <div class="comment-text">{{ item.payload.comment }}</div>
+
+                    <div class="comment-actions">
+                        <span class="remote-comment-label">
+                            🌐 Remote comment
+                        </span>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- Show only when there are no local or remote comments -->
+            {% if total_comments == 0 %}
+
+                <p class="interaction-note">
+                    No comments yet. Be the first to comment!
+                </p>
+
+            {% endif %}
+
+
+            <!-- Add a new comment -->
+            {% if user.is_authenticated %}
+
+                <form
+                    method="post"
+                    action="{% url 'social:entry_comment' author_serial=author_serial entry_id=entry.id %}"
+                >
+                    {% csrf_token %}
+
+                    <textarea
+                        name="comment"
+                        class="comment-input"
+                        maxlength="2000"
+                        placeholder="Write a comment..."
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="comment-button">
+                        Post Comment
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="interaction-note">
+                    <a href="{% url 'login' %}">Log in</a> to comment.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- Return to feed -->
+		<!-- Only the post author can edit or delete -->
+		{% if is_author %}
+		<div class="entry-footer" style="display: flex; gap: 20px;">
+			<a href="{% url 'social:entry_edit' author_serial=author_serial entry_id=entry.id %}"
+			class="back-link">
+				✏️ Edit Post
+			</a>
+
+			<a href="{% url 'social:entry_delete' author_serial=author_serial entry_id=entry.id %}"
+			style="color: #ff6b6b; text-decoration: none; font-weight: 600;">
+				🗑️ Delete Post
+			</a>
+		</div>
+		{% endif %}
+        <div class="entry-footer">
+            <a href="{% url 'stream' %}" class="back-link">
+                ← Back to Feed
+            </a>
+        </div>
+
+    </article>
+
+</div>
+
+<script>
+    function copyPostLink(button) {
+        const currentUrl = window.location.href;
+
+        navigator.clipboard.writeText(currentUrl).then(() => {
+            // Provide visual feedback
+            const originalText = button.innerHTML;
+            button.innerHTML = "✅ Copied!";
+
+            setTimeout(() => {
+                button.innerHTML = originalText;
+            }, 2000);
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+            alert('Failed to copy link.');
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% if state != "self" and state != "anonymous" %}
+<form method="post" class="follow-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if state == "none" %}
+        <button type="submit" formaction="{% url 'friends:follow' target.pk %}">Follow</button>
+    {% elif state == "requesting" %}
+        <button type="submit" formaction="{% url 'friends:unfollow' target.pk %}">Requested (cancel)</button>
+    {% elif state == "accepted" %}
+        <button type="submit" formaction="{% url 'friends:unfollow' target.pk %}">Unfollow</button>
+    {% elif state == "friends" %}
+        <button type="submit" formaction="{% url 'friends:unfollow' target.pk %}">Friends (unfriend)</button>
+    {% elif state == "rejected" %}
+        <button type="button" disabled>Request declined</button>
+    {% endif %}
+</form>
+{% endif %}

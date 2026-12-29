@@ -1,0 +1,264 @@
+/* =====================================
+   FEED CONTAINER & HEADER
+===================================== */
+.feed-container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem 1rem;
+}
+
+.feed-header {
+    margin-bottom: 1.5rem;
+}
+
+.feed-header h1 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+}
+
+.feed-sparkle {
+    color: #a69aff;
+    font-size: 1.2rem;
+}
+
+.feed-subtitle {
+    color: #a4afd0;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+
+/* =====================================
+   FEED CONTROLS (Filters + Create Post Button)
+===================================== */
+.feed-controls-bar {
+    background-color: #12172b;
+    border: 1px solid #1f2746;
+    border-radius: 12px;
+    padding: 0.4rem 0.6rem 0.4rem 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+}
+.feed-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.filter-tab {
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #a4afd0;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.filter-tab:hover {
+    color: #ffffff;
+    background-color: #1b2344;
+}
+.filter-tab.active {
+    color: #ffffff;
+    background-color: #242c52;
+    font-weight: 600;
+}
+.composer-btn {
+    width: 32px;
+    height: 32px;
+    background-color: #735fff;
+    color: #ffffff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.composer-btn:hover {
+    background-color: #614de6;
+    transform: scale(1.05);
+}
+
+/* =====================================
+   POST CARDS
+===================================== */
+.posts-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.post-card {
+    background-color: #111629;
+    border: 1px solid #1e2642;
+    border-radius: 14px;
+    padding: 1.35rem;
+}
+
+/* Author info & Header */
+.post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+}
+
+.author-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.avatar-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c63ff, #4934d8);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    /* AI Generation, Gemini help 2026-11-09
+     * Link to chat: https://gemini.google.com/share/d/1xVQLZpZxRpWGCtmdkuiBMX1idon_hDRd?usp=sharing */
+    overflow: hidden;
+}
+
+/* AI Generation, Gemini help 2026-11-09
+* Link to chat: https://gemini.google.com/share/d/1xVQLZpZxRpWGCtmdkuiBMX1idon_hDRd?usp=sharing */
+.avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Prevents image distortion while filling the circular container */
+}
+
+.author-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.post-timestamp {
+    font-size: 0.8rem;
+    color: #637194;
+    margin-top: 0.15rem;
+}
+
+/* Visibility Badge (🌐 Public, 👥 Friends) */
+.visibility-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.3rem 0.65rem;
+    border-radius: 20px;
+    background-color: #171d36;
+    border: 1px solid #232c4f;
+    color: #a4afd0;
+}
+
+/* Post Content */
+.post-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+}
+
+.post-content {
+    font-size: 0.92rem;
+    color: #c4cddf;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.post-content img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 12px;
+}
+
+/* Optional Project Update Box */
+.project-embed-card {
+    background-color: #0b0e1b;
+    border: 1px solid #1a2038;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.15rem;
+}
+
+.embed-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #a69aff;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+}
+
+.embed-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Reactions / Actions Row */
+.post-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid #181f38;
+}
+
+.actions-left {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    color: #6a7796;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s ease;
+}
+
+.action-btn:hover {
+    color: #a4afd0;
+}
+
+.action-btn svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2;
+    fill: none;
+    stroke: currentColor;
+}
+
+/* Post description */
+.post-description {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 8px 0 12px;
+}

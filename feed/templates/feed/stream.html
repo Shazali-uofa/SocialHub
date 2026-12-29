@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+{% load entry_extras %}
+
+{% block title %}SocialHub Feed{% endblock %}
+{% block feed_active %}active{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/feed.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+
+    <header class="feed-header">
+        <h1>Your Feed <span class="feed-sparkle">✦</span></h1>
+
+        <p class="feed-subtitle">
+            Discover what's happening in your circle.
+        </p>
+
+        <div class="feed-controls-bar">
+            <div class="feed-filter-tabs">
+
+                <a href="?filter=all"
+                   class="filter-tab {% if filter_mode != 'friends' and filter_mode != 'following' %}active{% endif %}">
+                    All Posts
+                </a>
+
+                <a href="?filter=following"
+                   class="filter-tab {% if filter_mode == 'friends' or filter_mode == 'following' %}active{% endif %}">
+                    Following
+                </a>
+
+            </div>
+
+            <a href="{% url 'social:create' %}"
+               class="composer-btn"
+               title="Write a new post">+</a>
+        </div>
+    </header>
+
+    <div class="posts-stream">
+
+        {% for post in feed_items %}
+
+            {% if post.is_remote %}
+
+                <!-- REMOTE POST -->
+                <article class="post-card">
+
+                    <div class="post-header">
+                        <div class="author-meta">
+
+                            <div class="avatar-circle">
+                                {{ post.author_name|first|upper }}
+                            </div>
+
+                            <div>
+                                <span class="author-name">
+                                    {{ post.author_name }}
+                                </span>
+
+                                <div class="post-timestamp">
+                                    {{ post.published|timesince }} ago
+                                    · 🌐 Remote author
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="visibility-badge">
+                            {{ post.visibility|title }}
+                        </div>
+                    </div>
+
+                    <h2 class="post-title">
+                        <a href="{% url 'remote_detail' item_id=post.remote_item_id %}"
+                           class="post-title-link">
+                            {{ post.title }}
+                        </a>
+                    </h2>
+
+                    {% if post.description %}
+                        <p class="post-description">
+                            {{ post.description }}
+                        </p>
+                    {% endif %}
+
+                    <div class="post-content">
+
+                        {% if post.content_type == "text/plain" %}
+
+                            {{ post.content|linebreaksbr }}
+
+                        {% elif post.content_type == "text/markdown" %}
+
+                            <!-- Render sanitized remote CommonMark -->
+                            <div class="markdown-content"
+                                 style="overflow-wrap: anywhere;">
+                                {{ post.rendered_content }}
+                            </div>
+
+                        {% elif post.image_url %}
+
+                            <img
+                                src="{{ post.image_url }}"
+                                alt="{{ post.title }}"
+                                style="max-width: 100%; height: auto; border-radius: 12px;"
+                            >
+
+                        {% else %}
+
+                            <p class="post-description">
+                                Unsupported remote content type.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <!-- EXISTING LOCAL POST -->
+                {% with entry=post.entry %}
+
+                <article class="post-card">
+
+                    <div class="post-header">
+                        <div class="author-meta">
+
+                            <div class="avatar-circle">
+
+                                {% if entry.author.authorprofile.profile_image %}
+
+                                    <img
+                                        src="{{ entry.author.authorprofile.profile_image }}"
+                                        alt="{{ entry.author.username }}'s profile picture"
+                                    >
+
+                                {% elif entry.author.profile.profile_image %}
+
+                                    <img
+                                        src="{{ entry.author.profile.profile_image }}"
+                                        alt="{{ entry.author.username }}'s profile picture"
+                                    >
+
+                                {% else %}
+
+                                    {{ entry.author.username|first|upper }}
+
+                                {% endif %}
+
+                            </div>
+
+                            <div>
+                                <a href="{% url 'social:author_profile' author_serial=entry.author.pk %}"
+                                   class="author-name">
+                                    {{ entry.author.username }}
+                                </a>
+
+                                <div class="post-timestamp">
+                                    {{ entry.published|timesince }} ago
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="visibility-badge">
+                            {{ entry.get_visibility_display }}
+                        </div>
+                    </div>
+
+                    <h2 class="post-title">
+                        <a href="{% url 'social:detail' author_serial=entry.author.pk entry_id=entry.id %}"
+                           class="post-title-link">
+                            {{ entry.title }}
+                        </a>
+                    </h2>
+
+                    {% if entry.description %}
+
+                        <p class="post-description">
+                            {{ entry.description }}
+                        </p>
+
+                    {% endif %}
+
+                    <div class="post-content">
+
+                        {% if entry.is_image %}
+
+                            <img
+                                src="{% url 'social:api_entry_image' author_serial_id=entry.author.pk entry_id=entry.id %}"
+                                alt="{{ entry.title }}"
+                                style="max-width: 100%; height: auto; border-radius: 12px;"
+                            >
+
+                        {% elif entry.content_type == "text/markdown" %}
+
+                            <div class="markdown-content">
+                                {{ entry|render_entry_content }}
+                            </div>
+
+                        {% else %}
+
+                            {{ entry.content|linebreaksbr }}
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+                {% endwith %}
+
+            {% endif %}
+
+        {% empty %}
+
+            <div class="post-card"
+                 style="text-align:center; padding:2.5rem 1rem; color:#a4afd0;">
+
+                {% if filter_mode == 'friends' or filter_mode == 'following' %}
+
+                    <p>No posts from authors you follow yet.</p>
+
+                {% else %}
+
+                    <p>
+                        No posts available yet.
+                        Click <strong>+</strong> to write the first post!
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

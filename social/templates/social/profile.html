@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | SocialHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .profile-card {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 30px;
+    }
+
+    .profile-header-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .profile-heading {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 0;
+    }
+
+    .profile-avatar {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8b75ff, #6250ee);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: 600;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-heading h1 {
+        font-size: 26px;
+        margin: 0;
+    }
+
+    .profile-handle {
+        color: var(--muted);
+        margin-top: 3px;
+    }
+
+    .profile-bio {
+        margin-top: 16px;
+        line-height: 1.6;
+    }
+
+    .profile-github {
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-github a {
+        color: var(--purple-light);
+    }
+
+    /* Edit Profile Button */
+    .author-btn {
+        display: inline-block;
+        background: var(--purple);
+        color: white;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: background 0.2s ease;
+    }
+
+    .author-btn:hover {
+        background: #6250ee;
+    }
+
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .profile-stat {
+        background: #211d40;
+        border: 1px solid #4b4185;
+        border-radius: 12px;
+        padding: 20px;
+        color: white;
+        text-align: center;
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .profile-stat:hover,
+    .profile-stat[aria-pressed="true"] {
+        border-color: var(--purple);
+        background: #30275c;
+    }
+
+    .profile-number {
+        display: block;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .profile-label {
+        color: #b4a7ff;
+        font-size: 14px;
+    }
+
+    .profile-list-panel {
+        margin-top: 22px;
+    }
+
+    .profile-list-panel h2 {
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+
+    .profile-people {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .profile-people li {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .profile-people li:last-child {
+        border-bottom: 0;
+    }
+
+    .profile-empty {
+        color: var(--muted);
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    @media (max-width: 600px) {
+        .profile-card { padding: 18px; }
+        .profile-avatar { width: 58px; height: 58px; font-size: 24px; }
+        .profile-heading h1 { font-size: 21px; }
+        .profile-stat { padding: 14px 8px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-card">
+
+        <!-- Profile information and Edit button wrapper -->
+        <div class="profile-header-wrapper">
+            <div class="profile-heading">
+                <div class="profile-avatar">
+                    {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image }}"
+                             alt="{{ profile.get_display_name }}'s profile picture">
+                    {% else %}
+                        {{ profile_user.username|first|upper }}
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h1>{{ profile.get_display_name|default:profile_user.username }}</h1>
+                    <p class="profile-handle">@{{ profile_user.username }}</p>
+                </div>
+            </div>
+
+            <!-- Edit Profile button linking to author_profile_edit view -->
+            <a href="{% url 'social:author_profile_edit' author_serial=profile_user.pk %}"
+               class="author-btn">
+                Edit Profile
+            </a>
+        </div>
+
+        <!-- Optional Bio & GitHub details if stored on the profile model -->
+        {% if profile.description %}
+            <p class="profile-bio">{{ profile.description }}</p>
+        {% endif %}
+
+        {% if profile.github %}
+            <p class="profile-github">
+                <strong>GitHub:</strong>
+                <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">
+                    {{ profile.github }}
+                </a>
+            </p>
+        {% endif %}
+
+        <!-- Followers and Following buttons -->
+        <div class="profile-stats">
+            <button type="button"
+                    class="profile-stat"
+                    id="followers-button"
+                    aria-pressed="true"
+                    aria-controls="followers-panel">
+                <span class="profile-number">{{ follower_count }}</span>
+                <span class="profile-label">Followers</span>
+            </button>
+
+            <button type="button"
+                    class="profile-stat"
+                    id="following-button"
+                    aria-pressed="false"
+                    aria-controls="following-panel">
+                <span class="profile-number">{{ following_count }}</span>
+                <span class="profile-label">Following</span>
+            </button>
+        </div>
+
+        <!-- Followers list -->
+        <section id="followers-panel" class="profile-list-panel">
+            <h2>Followers</h2>
+            <ul class="profile-people">
+                {% for person in followers %}
+                    <li>{{ person.name }}</li>
+                {% empty %}
+                    <li class="profile-empty">No followers yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <!-- Following list -->
+        <section id="following-panel" class="profile-list-panel" hidden>
+            <h2>Following</h2>
+            <ul class="profile-people">
+                {% for person in following %}
+                    <li>{{ person.name }}</li>
+                {% empty %}
+                    <li class="profile-empty">Not following anyone yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Switch between Followers and Following
+    const followersButton = document.getElementById("followers-button");
+    const followingButton = document.getElementById("following-button");
+
+    const followersPanel = document.getElementById("followers-panel");
+    const followingPanel = document.getElementById("following-panel");
+
+    function showPanel(panel) {
+        const showFollowers = panel === "followers";
+
+        followersPanel.hidden = !showFollowers;
+        followingPanel.hidden = showFollowers;
+
+        followersButton.setAttribute("aria-pressed", String(showFollowers));
+        followingButton.setAttribute("aria-pressed", String(!showFollowers));
+    }
+
+    followersButton.addEventListener("click", () => showPanel("followers"));
+    followingButton.addEventListener("click", () => showPanel("following"));
+</script>
+{% endblock %}

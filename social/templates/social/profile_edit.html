@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - {{ profile.get_display_name }} | SocialHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-edit-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .profile-edit-card {
+        background: var(--sidebar);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px;
+        margin-bottom: 24px;
+    }
+
+    .profile-edit-card h1 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    /* Style form fields rendered via form.as_p */
+    .profile-edit-card p {
+        margin-bottom: 16px;
+    }
+
+    .profile-edit-card label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .profile-edit-card input[type="text"],
+    .profile-edit-card input[type="url"],
+    .profile-edit-card textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--background, #fff);
+        color: var(--text);
+        box-sizing: border-box;
+        font: inherit;
+    }
+
+    .profile-edit-card textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .author-btn {
+        display: inline-block;
+        background: var(--purple);
+        color: white;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .author-btn:hover {
+        background: #6250ee;
+    }
+
+    .cancel-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .cancel-link:hover {
+        color: var(--text);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-edit-container">
+    <section class="profile-edit-card">
+        <h1>Edit Profile</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button type="submit" class="author-btn">Save Changes</button>
+                <a href="{% url 'social:author_profile' author_serial=author_serial %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

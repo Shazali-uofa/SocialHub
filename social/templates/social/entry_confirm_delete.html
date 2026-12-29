@@ -1,0 +1,37 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Post - SocialHub{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 50px auto; padding: 30px;
+            background: var(--sidebar); border: 1px solid var(--border);
+            border-radius: 18px;">
+
+    <h2>Delete Post</h2>
+
+    <p>Are you sure you want to delete:</p>
+
+    <h3>{{ entry.title }}</h3>
+
+    <p style="color: var(--muted);">
+        This post will be hidden from SocialHub.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <button type="submit"
+                style="background: #dc3545; color: white;
+                       padding: 12px 20px; border: none;
+                       border-radius: 10px; cursor: pointer;">
+            Yes, Delete Post
+        </button>
+
+        <a href="{% url 'social:detail' author_serial=author_serial entry_id=entry.id %}"
+           style="margin-left: 15px; color: var(--purple-light);">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

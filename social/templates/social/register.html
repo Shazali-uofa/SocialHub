@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account | SocialHub{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-eyebrow">JOIN SOCIALHUB</div>
+        <h1>Create your account</h1>
+        <p class="auth-lead">Join your community and start sharing.</p>
+
+        <form method="post" class="auth-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="auth-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="auth-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <input type="{% if 'password' in field.name %}password{% elif field.name == 'email' %}email{% else %}text{% endif %}"
+                           id="{{ field.id_for_label }}" name="{{ field.html_name }}"
+                           {% if field.value and 'password' not in field.name %}value="{{ field.value }}"{% endif %}
+                           {% if field.name == 'username' %}autocomplete="username"{% elif field.name == 'email' %}autocomplete="email"{% elif field.name == 'password1' %}autocomplete="new-password"{% elif field.name == 'password2' %}autocomplete="new-password"{% endif %}
+                           {% if field.field.required %}required{% endif %}
+                           aria-invalid="{% if field.errors %}true{% else %}false{% endif %}"
+                           {% if field.errors %}aria-describedby="{{ field.auto_id }}_errors"{% endif %}>
+                    {% if field.errors %}<div class="auth-field-errors" id="{{ field.auto_id }}_errors" role="alert">{{ field.errors }}</div>{% endif %}
+                    {% if field.help_text %}<div class="auth-hint">{{ field.help_text }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="auth-submit">Create account</button>
+        </form>
+        <p class="auth-footer">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}
