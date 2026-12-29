@@ -1,7 +1,6 @@
 # Team: GOLD
 
-## Lab section
-D02
+My Contribution - I have helped in making the complete Visibility part that is used throughout the project for showing/hiding content to general users, friends, or unlisted items. My task was also to contribute in helping my partners with the creation of our frontend User Interface, for an interactive and visually appealing styles. Lastly, I had solely worked on reviewing the entire project at every iteration and update the Doumentation.md, which has it's explaination of functions/files, dummy tests, and the overall usability. 
 
 ## Team members
 - Shaz Ali — Shazali-uofa
